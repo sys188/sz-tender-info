@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深圳招标信息汇总平台</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1c2733;--muted:#6b7a8d;--line:#e3e9f0;--primary:#1769d2;--primary-soft:#eaf3ff;--red:#d93025;--green:#188038;--shadow:0 2px 12px rgba(20,40,70,.06)}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:linear-gradient(120deg,#123d75,#1769d2);color:#fff;padding:22px 28px}
+header h1{margin:0;font-size:22px;letter-spacing:.5px}
+header p{margin:8px 0 0;opacity:.85;font-size:13px}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 24px 40px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:24px;color:var(--primary)}
+.stat span{color:var(--muted);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.f label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.f input,.f select{width:100%;height:34px;border:1px solid #ccd6e2;border-radius:6px;padding:0 9px;background:#fff;color:var(--ink);font-size:13px}
+.f input:focus,.f select:focus{outline:2px solid var(--primary-soft);border-color:var(--primary)}
+.btns{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+button,a.ghost{cursor:pointer;border-radius:6px;border:1px solid var(--primary);background:var(--primary);color:#fff;padding:8px 16px;font-size:13px;text-decoration:none;display:inline-block}
+button.ghost,a.ghost{background:#fff;color:var(--primary)}
+button:disabled{opacity:.5;cursor:default}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:1100px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f7f9fc;color:#43536a;font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:1}
+tbody tr:hover{background:#f6faff}
+td.title{max-width:460px;min-width:280px}
+td.title a{color:var(--ink);text-decoration:none;font-weight:600;line-height:1.45}
+td.title a:hover{color:var(--primary)}
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;background:var(--primary-soft);color:var(--primary);white-space:nowrap}
+.tag.yg{background:#e8f6ee;color:var(--green)}
+.amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+.deadline{white-space:nowrap}
+.soon{color:var(--red);font-weight:600}
+.expired{color:#95a2b3}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;flex-wrap:wrap}
+.pager button{padding:6px 12px}
+.pager span{color:var(--muted)}
+#loading{text-align:center;padding:60px;color:var(--muted)}
+.err{color:var(--red)}
+</style>
+</head>
+<body>
+<header>
+  <h1>深圳招标信息汇总平台</h1>
+  <p>汇总「深圳政府采购网 · 招标公告」与「深圳阳光采购平台 · 采购公告」全量历史数据，支持筛选、排序与检索</p>
+</header>
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+  <div class="panel">
+    <div class="filters">
+      <div class="f"><label>关键词（标题/单位/编号）</label><input id="kw" placeholder="如：物业、监控、学校"></div>
+      <div class="f"><label>招标单位</label><input id="unit" placeholder="输入采购人名称"></div>
+      <div class="f"><label>来源平台</label><select id="src"><option value="">全部平台</option><option>深圳政府采购</option><option>深圳阳光采购平台</option></select></div>
+      <div class="f"><label>截止状态</label><select id="status"><option value="">全部状态</option><option value="open">未截止</option><option value="closed">已截止</option><option value="none">无截止时间</option></select></div>
+      <div class="f"><label>项目预算下限（元）</label><input id="min" type="number" placeholder="0"></div>
+      <div class="f"><label>项目预算上限（元）</label><input id="max" type="number" placeholder="不限"></div>
+      <div class="f"><label>发布日期从</label><input id="from" type="date"></div>
+      <div class="f"><label>发布日期至</label><input id="to" type="date"></div>
+      <div class="f"><label>排序</label><select id="sort"><option value="deadline_desc">截止时间（近→远）</option><option value="deadline_asc">截止时间（远→近）</option><option value="publish_desc">发布日期（新→旧）</option><option value="amount_desc">项目预算（高→低）</option><option value="amount_asc">项目预算（低→高）</option></select></div>
+    </div>
+    <div class="btns"><button onclick="apply()">筛选</button><button class="ghost" onclick="reset()">重置</button><button class="ghost" onclick="exportCsv()">导出当前结果</button></div>
+  </div>
+  <div class="tablewrap">
+    <div id="loading">正在加载汇总数据…</div>
+    <table id="tbl" style="display:none">
+      <thead><tr><th style="width:34px">#</th><th>公告标题</th><th>来源</th><th>发布日期</th><th>截止时间</th><th>招标单位</th><th>项目预算（元）</th><th>项目编号</th><th style="width:60px">操作</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div class="pager" id="pager"></div>
+</div>
+<script>
+const PAGE=20;
+let all=[],view=[],page=1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtAmt=v=>v==null||v===''?'—':Number(v).toLocaleString('zh-CN',{maximumFractionDigits:2});
+const SRC=['深圳政府采购','深圳阳光采购平台'];
+function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+async function fetchJson(path){
+  const r=await fetch(path);
+  if(!r.ok)throw new Error('HTTP '+r.status+' '+path);
+  let buf=await r.arrayBuffer();
+  if(path.endsWith('.gz')){
+    if(!window.DecompressionStream)throw new Error('浏览器不支持 gzip 解压，请使用新版 Chrome / Edge');
+    buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+async function load(){
+  try{
+    const raw=await fetchJson('data/index.json.gz');
+    all=raw.map(r=>({id:r[0],source:SRC[r[1]]||r[1],title:r[2]||'',publish:r[3]||'',deadline:r[4]||'',
+                     purchaser:r[5]||'',amount:r[6]||null,project_no:r[8]||'',link:r[10]||''}));
+    $('loading').style.display='none';$('tbl').style.display='';
+    const t=nowStr();
+    const gov=all.filter(x=>x.source===SRC[0]).length;
+    const open=all.filter(x=>x.deadline&&x.deadline>=t).length;
+    const withAmt=all.filter(x=>x.amount).length;
+    $('stats').innerHTML=`<div class="stat"><b>${all.length.toLocaleString()}</b><span>公告总数</span></div>
+      <div class="stat"><b>${gov.toLocaleString()}</b><span>政府采购网</span></div>
+      <div class="stat"><b>${(all.length-gov).toLocaleString()}</b><span>阳光采购平台</span></div>
+      <div class="stat"><b>${open.toLocaleString()}</b><span>尚未截止</span></div>
+      <div class="stat"><b>${withAmt.toLocaleString()}</b><span>含项目预算</span></div>`;
+    apply();
+  }catch(e){$('loading').innerHTML='<span class="err">数据加载失败：'+esc(e.message||e)+'</span>'}
+}
+function apply(){
+  const kw=$('kw').value.trim().toLowerCase(),unit=$('unit').value.trim().toLowerCase();
+  const src=$('src').value,status=$('status').value;
+  const min=parseFloat($('min').value),max=parseFloat($('max').value);
+  const from=$('from').value,to=$('to').value,t=nowStr();
+  view=all.filter(x=>{
+    if(src&&x.source!==src)return false;
+    if(kw&&!((x.title||'')+' '+(x.purchaser||'')+' '+(x.project_no||'')).toLowerCase().includes(kw))return false;
+    if(unit&&!(x.purchaser||'').toLowerCase().includes(unit))return false;
+    if(from&&(x.publish||'')<from)return false;
+    if(to&&(x.publish||'')>to)return false;
+    if(!isNaN(min)&&(x.amount==null||x.amount<min))return false;
+    if(!isNaN(max)&&(x.amount==null||x.amount>max))return false;
+    if(status==='open'&&!(x.deadline&&x.deadline>=t))return false;
+    if(status==='closed'&&!(x.deadline&&x.deadline<t))return false;
+    if(status==='none'&&x.deadline)return false;
+    return true;
+  });
+  const s=$('sort').value;
+  const val=s==='amount_asc'?x=>x.amount==null?Infinity:x.amount:
+            s==='amount_desc'?x=>x.amount==null?-1:x.amount:
+            s==='publish_desc'?x=>x.publish||'':
+            s==='deadline_asc'?x=>x.deadline?'9'+x.deadline:'':
+            x=>x.deadline||'';
+  view.sort((a,b)=>{const x=val(a),y=val(b);return x<y?1:x>y?-1:0});
+  page=1;render();
+}
+function reset(){['kw','unit','min','max','from','to'].forEach(k=>$(k).value='');['src','status'].forEach(k=>$(k).value='');$('sort').value='deadline_desc';apply()}
+function render(){
+  const start=(page-1)*PAGE,rows=view.slice(start,start+PAGE),t=nowStr();
+  $('tb').innerHTML=rows.map((x,i)=>{
+    const dc=x.deadline?(x.deadline>=t?'soon':'expired'):'expired';
+    const href=esc(x.link||'#');
+    return `<tr><td>${start+i+1}</td><td class="title"><a href="${href}" target="_blank" rel="noopener">${esc(x.title)}</a></td>
+      <td><span class="tag ${x.source===SRC[1]?'yg':''}">${esc(String(x.source).replace('深圳',''))}</span></td>
+      <td>${esc(x.publish)}</td><td class="deadline ${dc}">${esc(x.deadline||'—')}</td>
+      <td>${esc(x.purchaser||'—')}</td><td class="amt">${fmtAmt(x.amount)}</td>
+      <td>${esc(x.project_no||'—')}</td><td><a class="ghost" href="${href}" target="_blank" rel="noopener">详情</a></td></tr>`}).join('');
+  const pages=Math.max(1,Math.ceil(view.length/PAGE));
+  $('pager').innerHTML=`<span>共 ${view.length.toLocaleString()} 条 · 第 ${page}/${pages} 页</span>
+    <button ${page<=1?'disabled':''} onclick="go(1)">首页</button><button ${page<=1?'disabled':''} onclick="go(${page-1})">上一页</button>
+    <button ${page>=pages?'disabled':''} onclick="go(${page+1})">下一页</button><button ${page>=pages?'disabled':''} onclick="go(${pages})">末页</button>`;
+}
+function go(n){const pages=Math.max(1,Math.ceil(view.length/PAGE));if(n<1||n>pages)return;page=n;render();window.scrollTo({top:0,behavior:'smooth'})}
+function exportCsv(){
+  const head=['公告标题','来源平台','发布日期','招标截止时间','招标单位','项目预算(元)','项目编号','公告链接'];
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=[head.map(q).join(',')].concat(view.map(x=>[x.title,x.source,x.publish,x.deadline,x.purchaser,x.amount,x.project_no,x.link].map(q).join(',')));
+  const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='招标信息筛选结果.csv';a.click();
+}
+load();
+</script>
+</body>
+</html>
