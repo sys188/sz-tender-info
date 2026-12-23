@@ -1,9 +1,8 @@
-name: 更新招标数据
+name: 手动更新招标数据（备份）
 
 on:
-  schedule:
-    # UTC 时间，每小时的第 10 分运行（北京时间每小时 :10）
-    - cron: '10 * * * *'
+  # 自动更新已改由本机定时任务执行（走国内网络，可稳定抓取政府采购网 + 阳光采购平台）
+  # 此处仅保留手动触发，作为备份入口，避免与本机定时任务并发推送冲突
   workflow_dispatch:
 
 permissions:
@@ -26,17 +25,19 @@ jobs:
 
       - name: 提交数据变更
         run: |
-          if git diff --quiet -- data/index.json.gz; then
+          if git diff --quiet -- data/; then
             echo "数据无变化，无需提交"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/index.json.gz
+          git add data/
           git commit -m "chore: 更新招标数据 $(date -u +'%Y-%m-%d %H:%M UTC')"
           git push
 
       - name: 刷新 jsDelivr CDN 缓存
         if: success()
         run: |
-          curl -s "https://purge.jsdelivr.net/gh/sys188/sz-tender-info@main/data/index.json.gz" || true
+          for f in index.json.gz quick.json.gz meta.json; do
+            curl -s "https://purge.jsdelivr.net/gh/sys188/sz-tender-info@main/data/$f" || true
+          done
