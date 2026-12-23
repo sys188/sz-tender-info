@@ -166,7 +166,7 @@ td.title a:hover{color:var(--primary)}
 </div>
 <script>
 const PAGE_DEFAULT=20;
-let PAGE=PAGE_DEFAULT, all=[], view=[], page=1;
+let PAGE=PAGE_DEFAULT, all=[], view=[], page=1, patchRows=[];
 let sortKey='deadline', sortDir='desc';
 let fullReady=false, quickOnly=false;
 const $=id=>document.getElementById(id);
@@ -183,6 +183,7 @@ function cdnUrls(file){return [
 ]}
 const QUICK_URLS=cdnUrls('quick.json.gz');
 const FULL_URLS=cdnUrls('index.json.gz');
+const PATCH_URLS=cdnUrls('patch.json.gz');
 
 // 主题
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);$('themeBtn').textContent=t==='dark'?'浅色':'深色';try{localStorage.setItem('tender-theme',t)}catch(e){}}
@@ -321,11 +322,20 @@ document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
   apply();
 }));
 
+function mergeRows(base,patch){
+  const seen=new Set(base.map(x=>x.id));
+  const extra=patch.filter(x=>!seen.has(x.id));
+  return extra.concat(base);
+}
+async function loadPatch(){
+  try{return mapRows(await fetchGz(PATCH_URLS))}
+  catch(e){console.warn('增量文件不可用，按空处理',e);return []}
+}
 function loadFull(){
   const prog=$('fullProg');prog.style.display='flex';
   fetchGz(FULL_URLS,(pct,txt)=>{$('fullBar').style.width=pct+'%';$('fullMsg').textContent=txt},
     ()=>{$('fullMsg').textContent='正在解压解析…'}).then(raw=>{
-    all=mapRows(raw);fullReady=true;quickOnly=false;prog.style.display='none';render();
+    all=mergeRows(mapRows(raw),patchRows);fullReady=true;quickOnly=false;prog.style.display='none';render();
   }).catch(e=>{
     console.warn('全量加载失败，保留近期数据',e);
     $('fullMsg').innerHTML='全量加载失败，<a href="javascript:loadFull()" style="color:var(--primary)">重试</a>';
@@ -335,11 +345,13 @@ async function load(){
   try{
     // 元信息（失败不影响主流程）
     fetch('data/meta.json').then(r=>r.json()).then(showStats).catch(()=>{});
+    // 增量数据（每小时新增，通常几十 KB；不存在按空处理）
+    patchRows=await loadPatch();
     // 首屏：优先近期分片，失败则直接加载全量
     let raw,fromQuick=true;
     try{raw=await fetchGz(QUICK_URLS,setProg,()=>setProg(99,'正在解压并解析数据…'))}
     catch(e){fromQuick=false;raw=await fetchGz(FULL_URLS,setProg,()=>setProg(99,'正在解压并解析数据…'))}
-    all=mapRows(raw);
+    all=mergeRows(mapRows(raw),patchRows);
     $('loading').style.display='none';$('tbl').style.display='';
     apply();
     if(fromQuick){quickOnly=true;render();loadFull()}
