@@ -68,7 +68,11 @@ td.title a:hover{color:var(--primary)}
     <div class="btns"><button onclick="apply()">筛选</button><button class="ghost" onclick="reset()">重置</button><button class="ghost" onclick="exportCsv()">导出当前结果</button></div>
   </div>
   <div class="tablewrap">
-    <div id="loading">正在加载汇总数据…</div>
+    <div id="loading">
+      <div style="font-size:15px;margin-bottom:12px">正在加载招标汇总数据…</div>
+      <div id="bar" style="width:320px;max-width:80%;height:8px;background:#e3e9f0;border-radius:4px;margin:0 auto;overflow:hidden"><div id="barfill" style="height:100%;width:0;background:var(--primary);transition:width .15s"></div></div>
+      <div id="progtxt" style="margin-top:10px;font-size:12px;color:var(--muted)">准备中…</div>
+    </div>
     <table id="tbl" style="display:none">
       <thead><tr><th style="width:34px">#</th><th>公告标题</th><th>来源</th><th>发布日期</th><th>截止时间</th><th>招标单位</th><th>项目预算（元）</th><th>项目编号</th><th style="width:60px">操作</th></tr></thead>
       <tbody id="tb"></tbody>
@@ -84,19 +88,53 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fmtAmt=v=>v==null||v===''?'—':Number(v).toLocaleString('zh-CN',{maximumFractionDigits:2});
 const SRC=['深圳政府采购','深圳阳光采购平台'];
 function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
-async function fetchJson(path){
-  const r=await fetch(path);
-  if(!r.ok)throw new Error('HTTP '+r.status+' '+path);
-  let buf=await r.arrayBuffer();
-  if(path.endsWith('.gz')){
-    if(!window.DecompressionStream)throw new Error('浏览器不支持 gzip 解压，请使用新版 Chrome / Edge');
-    buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const DATA_URLS=[
+  'https://cdn.jsdelivr.net/gh/sys188/sz-tender-info@main/data/index.json.gz',
+  'https://fastly.jsdelivr.net/gh/sys188/sz-tender-info@main/data/index.json.gz',
+  'data/index.json.gz'
+];
+function setProg(pct,txt){
+  const f=$('barfill'),t=$('progtxt');
+  if(f)f.style.width=pct+'%';
+  if(t)t.textContent=txt;
+}
+async function fetchData(){
+  let lastErr;
+  for(const url of DATA_URLS){
+    try{
+      const r=await fetch(url);
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const total=Number(r.headers.get('content-length'))||14692700;
+      let buf;
+      if(r.body&&total>0){
+        const reader=r.body.getReader(),chunks=[];
+        let got=0,t0=performance.now();
+        while(true){
+          const {done,value}=await reader.read();
+          if(done)break;
+          chunks.push(value);got+=value.length;
+          const pct=Math.min(99,Math.round(got/total*100));
+          const sec=(performance.now()-t0)/1000;
+          const spd=sec>0?(got/1024/sec).toFixed(0):'0';
+          setProg(pct,'已下载 '+(got/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB · '+pct+'% · '+spd+' KB/s');
+        }
+        const merged=new Uint8Array(got);
+        let off=0;for(const c of chunks){merged.set(c,off);off+=c.length}
+        buf=merged.buffer;
+      }else{
+        buf=await r.arrayBuffer();
+      }
+      setProg(99,'正在解压并解析数据…');
+      if(!window.DecompressionStream)throw new Error('浏览器不支持 gzip 解压，请使用新版 Chrome / Edge');
+      buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      return JSON.parse(new TextDecoder().decode(buf));
+    }catch(e){lastErr=e;console.warn('数据源不可用：'+url,e)}
   }
-  return JSON.parse(new TextDecoder().decode(buf));
+  throw lastErr||new Error('全部数据源加载失败');
 }
 async function load(){
   try{
-    const raw=await fetchJson('data/index.json.gz');
+    const raw=await fetchData();
     all=raw.map(r=>({id:r[0],source:SRC[r[1]]||r[1],title:r[2]||'',publish:r[3]||'',deadline:r[4]||'',
                      purchaser:r[5]||'',amount:r[6]||null,project_no:r[8]||'',link:r[10]||''}));
     $('loading').style.display='none';$('tbl').style.display='';
