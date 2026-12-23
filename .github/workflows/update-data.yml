@@ -1,0 +1,42 @@
+name: 更新招标数据
+
+on:
+  schedule:
+    # UTC 时间，每小时的第 10 分运行（北京时间每小时 :10）
+    - cron: '10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 抓取最新公告并更新数据
+        run: python scripts/update_data.py
+
+      - name: 提交数据变更
+        run: |
+          if git diff --quiet -- data/index.json.gz; then
+            echo "数据无变化，无需提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/index.json.gz
+          git commit -m "chore: 更新招标数据 $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push
+
+      - name: 刷新 jsDelivr CDN 缓存
+        if: success()
+        run: |
+          curl -s "https://purge.jsdelivr.net/gh/sys188/sz-tender-info@main/data/index.json.gz" || true
