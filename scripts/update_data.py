@@ -18,7 +18,11 @@ import collect as c
 import normalize as n
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # gh_pages/
-DATA = os.path.join(ROOT, 'data', 'index.json.gz')
+DATA_DIR = os.path.join(ROOT, 'data')
+DATA = os.path.join(DATA_DIR, 'index.json.gz')
+QUICK = os.path.join(DATA_DIR, 'quick.json.gz')
+META = os.path.join(DATA_DIR, 'meta.json')
+QUICK_N = 3000       # 首屏分片：默认排序（截止时间近→远）前 N 条，约 450KB
 SZ_RECENT = 100      # 政府采购网每次取最新 N 条
 YG_PAGES = 2         # 阳光采购最新 N 页（每页 500）
 
@@ -32,11 +36,44 @@ def load_data():
         return json.load(f)
 
 
-def save_data(rows):
-    tmp = DATA + '.tmp'
+def _write_gz(path, rows):
+    tmp = path + '.tmp'
     with gzip.open(tmp, 'wt', encoding='utf-8', compresslevel=6) as f:
         json.dump(rows, f, ensure_ascii=False, separators=(',', ':'))
-    os.replace(tmp, DATA)
+    os.replace(tmp, path)
+
+
+def build_quick_and_meta(rows):
+    """生成首屏分片与元信息（不重写全量文件）。"""
+    # 首屏分片：与前端默认排序一致（截止时间降序、空值排末尾）
+    with_dl = sorted((r for r in rows if r[4]), key=lambda r: r[4], reverse=True)
+    no_dl = [r for r in rows if not r[4]]
+    quick = (with_dl + no_dl)[:QUICK_N]
+    _write_gz(QUICK, quick)
+    now = time.strftime('%Y-%m-%d %H:%M:%S')
+    t = time.strftime('%Y-%m-%d %H:%M')
+    gov = sum(1 for r in rows if r[1] == 0)
+    open_cnt = sum(1 for r in rows if r[4] and r[4] >= t)
+    with_amt = sum(1 for r in rows if r[6] not in (None, '', 0, '0'))
+    meta = {
+        'updated': now,
+        'total': len(rows),
+        'gov': gov,
+        'yg': len(rows) - gov,
+        'open': open_cnt,
+        'with_amt': with_amt,
+        'quick_n': len(quick),
+    }
+    with open(META + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(meta, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(META + '.tmp', META)
+    log('已生成首屏分片 %d 条 + 元信息（更新于 %s）' % (len(quick), now))
+
+
+def save_data(rows):
+    """写全量 + 首屏分片 + 元信息，三者原子替换。"""
+    _write_gz(DATA, rows)
+    build_quick_and_meta(rows)
 
 
 def sz_row(r):

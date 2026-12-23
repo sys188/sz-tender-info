@@ -5,55 +5,122 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>深圳招标信息汇总平台</title>
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--ink:#1c2733;--muted:#6b7a8d;--line:#e3e9f0;--primary:#1769d2;--primary-soft:#eaf3ff;--red:#d93025;--green:#188038;--shadow:0 2px 12px rgba(20,40,70,.06)}
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1c2733;--muted:#6b7a8d;--line:#e3e9f0;--primary:#1769d2;--primary-soft:#eaf3ff;--red:#d93025;--green:#188038;--shadow:0 2px 12px rgba(20,40,70,.06);--th:#f7f9fc;--hover:#f6faff;--hd1:#123d75;--hd2:#1769d2;--chip:#eef2f7;--chip-on:#1769d2;--input:#fff;border:0}
+[data-theme="dark"]{--bg:#0f151d;--card:#18212c;--ink:#e6edf5;--muted:#93a3b6;--line:#2a3645;--primary:#5aa2ff;--primary-soft:#1c2e47;--red:#ff6b5e;--green:#4ade80;--shadow:0 2px 14px rgba(0,0,0,.3);--th:#1e2937;--hover:#213044;--hd1:#0b223f;--hd2:#123d75;--chip:#222f3e;--chip-on:#2b6fd4;--input:#131c26}
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
-header{background:linear-gradient(120deg,#123d75,#1769d2);color:#fff;padding:22px 28px}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;transition:background .2s,color .2s}
+header{background:linear-gradient(120deg,var(--hd1),var(--hd2));color:#fff;padding:20px 28px}
+.hd-row{max-width:1500px;margin:0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 header h1{margin:0;font-size:22px;letter-spacing:.5px}
-header p{margin:8px 0 0;opacity:.85;font-size:13px}
+header p{margin:8px 0 0;opacity:.86;font-size:13px;line-height:1.5}
+.hd-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.meta-badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 12px;border-radius:20px;font-size:12px;white-space:nowrap}
+.hdbtn{cursor:pointer;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;display:inline-flex;align-items:center;gap:5px}
+.hdbtn:hover{background:rgba(255,255,255,.24)}
 .wrap{max-width:1500px;margin:0 auto;padding:18px 24px 40px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;box-shadow:var(--shadow)}
-.stat b{display:block;font-size:24px;color:var(--primary)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary);opacity:.75}
+.stat:nth-child(2)::before{background:#4a90d9}.stat:nth-child(3)::before{background:var(--green)}
+.stat:nth-child(4)::before{background:var(--red)}.stat:nth-child(5)::before{background:#8b7ad9}
+.stat b{display:block;font-size:24px;color:var(--primary);font-variant-numeric:tabular-nums}
 .stat span{color:var(--muted);font-size:12px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:var(--shadow);margin-bottom:16px}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.quick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.quick .qlabel{font-size:12px;color:var(--muted);margin-right:2px}
+.chip{cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:5px 12px;border-radius:16px;font-size:12px;transition:.15s;user-select:none}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.chip.on{background:var(--chip-on);border-color:var(--chip-on);color:#fff}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .f label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
-.f input,.f select{width:100%;height:34px;border:1px solid #ccd6e2;border-radius:6px;padding:0 9px;background:#fff;color:var(--ink);font-size:13px}
-.f input:focus,.f select:focus{outline:2px solid var(--primary-soft);border-color:var(--primary)}
-.btns{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
-button,a.ghost{cursor:pointer;border-radius:6px;border:1px solid var(--primary);background:var(--primary);color:#fff;padding:8px 16px;font-size:13px;text-decoration:none;display:inline-block}
-button.ghost,a.ghost{background:#fff;color:var(--primary)}
-button:disabled{opacity:.5;cursor:default}
+.f input,.f select{width:100%;height:34px;border:1px solid #ccd6e2;border-radius:6px;padding:0 9px;background:var(--input);color:var(--ink);font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+[data-theme="dark"] .f input,[data-theme="dark"] .f select{border-color:#3a4859}
+.f input:focus,.f select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.btns{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap;align-items:center}
+button,a.ghost{cursor:pointer;border-radius:6px;border:1px solid var(--primary);background:var(--primary);color:#fff;padding:8px 16px;font-size:13px;text-decoration:none;display:inline-block;transition:.15s;font-family:inherit}
+button:hover,a.ghost:hover{filter:brightness(1.08)}
+button.ghost,a.ghost{background:transparent;color:var(--primary)}
+button:disabled{opacity:.45;cursor:default;filter:none}
+.btns .hint{margin-left:auto;font-size:12px;color:var(--muted)}
 .tablewrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;box-shadow:var(--shadow)}
-table{border-collapse:collapse;width:100%;min-width:1100px}
+table{border-collapse:collapse;width:100%;min-width:1020px}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{background:#f7f9fc;color:#43536a;font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:1}
-tbody tr:hover{background:#f6faff}
-td.title{max-width:460px;min-width:280px}
+th{background:var(--th);color:var(--muted);font-weight:600;white-space:nowrap;position:sticky;top:0;z-index:1;user-select:none}
+th.sortable{cursor:pointer}
+th.sortable:hover{color:var(--primary)}
+th .arw{display:inline-block;margin-left:4px;font-size:10px;opacity:.45}
+th.act .arw{opacity:1;color:var(--primary)}
+tbody tr:hover{background:var(--hover)}
+td.title{max-width:460px;min-width:260px}
 td.title a{color:var(--ink);text-decoration:none;font-weight:600;line-height:1.45}
 td.title a:hover{color:var(--primary)}
 .tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;background:var(--primary-soft);color:var(--primary);white-space:nowrap}
-.tag.yg{background:#e8f6ee;color:var(--green)}
+.tag.yg{background:rgba(24,128,56,.13);color:var(--green)}
 .amt{font-variant-numeric:tabular-nums;white-space:nowrap}
-.deadline{white-space:nowrap}
+.deadline{white-space:nowrap;font-variant-numeric:tabular-nums}
 .soon{color:var(--red);font-weight:600}
-.expired{color:#95a2b3}
-.pager{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;flex-wrap:wrap}
+.expired{color:var(--muted)}
+.pager{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;flex-wrap:wrap}
 .pager button{padding:6px 12px}
-.pager span{color:var(--muted)}
-#loading{text-align:center;padding:60px;color:var(--muted)}
+.pager select{height:32px;border:1px solid #ccd6e2;border-radius:6px;background:var(--input);color:var(--ink);padding:0 6px;font-size:13px}
+[data-theme="dark"] .pager select{border-color:#3a4859}
+.pager span{color:var(--muted);font-size:13px}
+#loading{text-align:center;padding:60px 20px;color:var(--muted)}
+#loading .spin{width:34px;height:34px;margin:0 auto 16px;border:3px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#bar{width:340px;max-width:85%;height:8px;background:var(--line);border-radius:4px;margin:0 auto;overflow:hidden}
+#barfill{height:100%;width:0;background:var(--primary);transition:width .15s}
+#progtxt{margin-top:10px;font-size:12px;color:var(--muted)}
 .err{color:var(--red)}
+.fullprog{display:flex;align-items:center;gap:10px;background:var(--primary-soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin-bottom:14px;font-size:12px;color:var(--ink)}
+.fullprog .fbar{flex:1;height:5px;background:var(--line);border-radius:3px;overflow:hidden;min-width:60px}
+.fullprog .fbar i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s}
+.fullprog .fmsg{white-space:nowrap;color:var(--muted)}
+@media(max-width:720px){
+  header{padding:16px 16px}
+  header h1{font-size:18px}
+  header p{font-size:12px}
+  .wrap{padding:14px 12px 30px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px}
+  .stat{padding:11px 13px}
+  .stat b{font-size:20px}
+  .panel{padding:13px}
+  .filters{grid-template-columns:1fr;gap:10px}
+  .btns .hint{margin-left:0;width:100%}
+  .pager{gap:6px}
+  .pager button{padding:6px 10px;font-size:12px}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>深圳招标信息汇总平台</h1>
-  <p>汇总「深圳政府采购网 · 招标公告」与「深圳阳光采购平台 · 采购公告」全量历史数据，支持筛选、排序与检索</p>
+  <div class="hd-row">
+    <div>
+      <h1>深圳招标信息汇总平台</h1>
+      <p>汇总「深圳政府采购网 · 招标公告」与「深圳阳光采购平台 · 采购公告」全量历史数据，支持筛选、排序与检索</p>
+    </div>
+    <div class="hd-tools">
+      <span class="meta-badge" id="metaBadge">数据加载中…</span>
+      <button class="hdbtn" id="themeBtn" onclick="toggleTheme()" title="切换深色/浅色模式">深色</button>
+    </div>
+  </div>
 </header>
 <div class="wrap">
+  <div class="fullprog" id="fullProg" style="display:none">
+    <span>全量数据后台加载中</span>
+    <div class="fbar"><i id="fullBar"></i></div>
+    <span class="fmsg" id="fullMsg">近期数据已可正常使用</span>
+  </div>
   <div class="stats" id="stats"></div>
   <div class="panel">
+    <div class="quick" id="quick">
+      <span class="qlabel">快捷筛选：</span>
+      <span class="chip on" data-q="all">全部</span>
+      <span class="chip" data-q="open">未截止</span>
+      <span class="chip" data-q="30">近 30 天发布</span>
+      <span class="chip" data-q="90">近 90 天发布</span>
+      <span class="chip" data-q="amount">有预算</span>
+    </div>
     <div class="filters">
       <div class="f"><label>关键词（标题/单位/编号）</label><input id="kw" placeholder="如：物业、监控、学校"></div>
       <div class="f"><label>招标单位</label><input id="unit" placeholder="输入采购人名称"></div>
@@ -63,92 +130,124 @@ td.title a:hover{color:var(--primary)}
       <div class="f"><label>项目预算上限（元）</label><input id="max" type="number" placeholder="不限"></div>
       <div class="f"><label>发布日期从</label><input id="from" type="date"></div>
       <div class="f"><label>发布日期至</label><input id="to" type="date"></div>
-      <div class="f"><label>排序</label><select id="sort"><option value="deadline_desc">截止时间（近→远）</option><option value="deadline_asc">截止时间（远→近）</option><option value="publish_desc">发布日期（新→旧）</option><option value="amount_desc">项目预算（高→低）</option><option value="amount_asc">项目预算（低→高）</option></select></div>
+      <div class="f"><label>排序方式</label><select id="sort"><option value="">按表头排序</option><option value="deadline_desc" selected>截止时间（近→远）</option><option value="deadline_asc">截止时间（远→近）</option><option value="publish_desc">发布日期（新→旧）</option><option value="amount_desc">项目预算（高→低）</option><option value="amount_asc">项目预算（低→高）</option></select></div>
     </div>
-    <div class="btns"><button onclick="apply()">筛选</button><button class="ghost" onclick="reset()">重置</button><button class="ghost" onclick="exportCsv()">导出当前结果</button></div>
+    <div class="btns">
+      <button onclick="apply()">筛选</button>
+      <button class="ghost" onclick="reset()">重置</button>
+      <button class="ghost" onclick="exportCsv()">导出当前结果</button>
+      <span class="hint" id="liveHint">输入即自动筛选 · 点击表头可排序</span>
+    </div>
   </div>
   <div class="tablewrap">
     <div id="loading">
+      <div class="spin"></div>
       <div style="font-size:15px;margin-bottom:12px">正在加载招标汇总数据…</div>
-      <div id="bar" style="width:320px;max-width:80%;height:8px;background:#e3e9f0;border-radius:4px;margin:0 auto;overflow:hidden"><div id="barfill" style="height:100%;width:0;background:var(--primary);transition:width .15s"></div></div>
-      <div id="progtxt" style="margin-top:10px;font-size:12px;color:var(--muted)">准备中…</div>
+      <div id="bar"><div id="barfill"></div></div>
+      <div id="progtxt">准备中…</div>
+      <div id="retryBox" style="margin-top:14px"></div>
     </div>
     <table id="tbl" style="display:none">
-      <thead><tr><th style="width:34px">#</th><th>公告标题</th><th>来源</th><th>发布日期</th><th>截止时间</th><th>招标单位</th><th>项目预算（元）</th><th>项目编号</th><th style="width:60px">操作</th></tr></thead>
+      <thead><tr>
+        <th style="width:34px">#</th>
+        <th class="sortable" data-sort="title">公告标题<span class="arw"></span></th>
+        <th>来源</th>
+        <th class="sortable" data-sort="publish">发布日期<span class="arw"></span></th>
+        <th class="sortable act" data-sort="deadline">截止时间<span class="arw">▼</span></th>
+        <th class="sortable" data-sort="purchaser">招标单位<span class="arw"></span></th>
+        <th class="sortable" data-sort="amount">项目预算（元）<span class="arw"></span></th>
+        <th>项目编号</th>
+        <th style="width:60px">操作</th>
+      </tr></thead>
       <tbody id="tb"></tbody>
     </table>
   </div>
   <div class="pager" id="pager"></div>
 </div>
 <script>
-const PAGE=20;
-let all=[],view=[],page=1;
+const PAGE_DEFAULT=20;
+let PAGE=PAGE_DEFAULT, all=[], view=[], page=1;
+let sortKey='deadline', sortDir='desc';
+let fullReady=false, quickOnly=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtAmt=v=>v==null||v===''?'—':Number(v).toLocaleString('zh-CN',{maximumFractionDigits:2});
 const SRC=['深圳政府采购','深圳阳光采购平台'];
 function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
-const DATA_URLS=[
-  'https://cdn.jsdelivr.net/gh/sys188/sz-tender-info@main/data/index.json.gz',
-  'https://fastly.jsdelivr.net/gh/sys188/sz-tender-info@main/data/index.json.gz',
-  'data/index.json.gz'
-];
-function setProg(pct,txt){
-  const f=$('barfill'),t=$('progtxt');
-  if(f)f.style.width=pct+'%';
-  if(t)t.textContent=txt;
-}
-async function fetchData(){
+function todayStr(){return nowStr().slice(0,10)}
+function daysAgo(n){const d=new Date();d.setDate(d.getDate()-n);const p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function cdnUrls(file){return [
+  'https://cdn.jsdelivr.net/gh/sys188/sz-tender-info@main/data/'+file,
+  'https://fastly.jsdelivr.net/gh/sys188/sz-tender-info@main/data/'+file,
+  'data/'+file
+]}
+const QUICK_URLS=cdnUrls('quick.json.gz');
+const FULL_URLS=cdnUrls('index.json.gz');
+
+// 主题
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);$('themeBtn').textContent=t==='dark'?'浅色':'深色';try{localStorage.setItem('tender-theme',t)}catch(e){}}
+function toggleTheme(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')}
+(function(){let t;try{t=localStorage.getItem('tender-theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';setTheme(t)})();
+
+function setProg(pct,txt){const f=$('barfill'),t=$('progtxt');if(f)f.style.width=pct+'%';if(t)t.textContent=txt}
+async function fetchGz(urls,onProg,onDone){
   let lastErr;
-  for(const url of DATA_URLS){
+  for(const url of urls){
     try{
       const r=await fetch(url);
       if(!r.ok)throw new Error('HTTP '+r.status);
-      const total=Number(r.headers.get('content-length'))||14692700;
+      const total=Number(r.headers.get('content-length'))||0;
       let buf;
       if(r.body&&total>0){
-        const reader=r.body.getReader(),chunks=[];
-        let got=0,t0=performance.now();
+        const reader=r.body.getReader(),chunks=[];let got=0,t0=performance.now();
         while(true){
-          const {done,value}=await reader.read();
-          if(done)break;
+          const {done,value}=await reader.read();if(done)break;
           chunks.push(value);got+=value.length;
-          const pct=Math.min(99,Math.round(got/total*100));
-          const sec=(performance.now()-t0)/1000;
-          const spd=sec>0?(got/1024/sec).toFixed(0):'0';
-          setProg(pct,'已下载 '+(got/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB · '+pct+'% · '+spd+' KB/s');
+          if(onProg){const pct=Math.min(99,Math.round(got/total*100)),sec=(performance.now()-t0)/1000,spd=sec>0?(got/1024/sec).toFixed(0):'0';
+            onProg(pct,'已下载 '+(got/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' MB · '+pct+'% · '+spd+' KB/s')}
         }
-        const merged=new Uint8Array(got);
-        let off=0;for(const c of chunks){merged.set(c,off);off+=c.length}
+        const merged=new Uint8Array(got);let off=0;for(const c of chunks){merged.set(c,off);off+=c.length}
         buf=merged.buffer;
       }else{
         buf=await r.arrayBuffer();
+        if(onProg)onProg(99,'正在下载…');
       }
-      setProg(99,'正在解压并解析数据…');
-      if(!window.DecompressionStream)throw new Error('浏览器不支持 gzip 解压，请使用新版 Chrome / Edge');
-      buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-      return JSON.parse(new TextDecoder().decode(buf));
+      const out=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      if(onDone)onDone();
+      return JSON.parse(new TextDecoder().decode(out));
     }catch(e){lastErr=e;console.warn('数据源不可用：'+url,e)}
   }
   throw lastErr||new Error('全部数据源加载失败');
 }
-async function load(){
-  try{
-    const raw=await fetchData();
-    all=raw.map(r=>({id:r[0],source:SRC[r[1]]||r[1],title:r[2]||'',publish:r[3]||'',deadline:r[4]||'',
-                     purchaser:r[5]||'',amount:r[6]||null,project_no:r[8]||'',link:r[10]||''}));
-    $('loading').style.display='none';$('tbl').style.display='';
-    const t=nowStr();
-    const gov=all.filter(x=>x.source===SRC[0]).length;
-    const open=all.filter(x=>x.deadline&&x.deadline>=t).length;
-    const withAmt=all.filter(x=>x.amount).length;
-    $('stats').innerHTML=`<div class="stat"><b>${all.length.toLocaleString()}</b><span>公告总数</span></div>
-      <div class="stat"><b>${gov.toLocaleString()}</b><span>政府采购网</span></div>
-      <div class="stat"><b>${(all.length-gov).toLocaleString()}</b><span>阳光采购平台</span></div>
-      <div class="stat"><b>${open.toLocaleString()}</b><span>尚未截止</span></div>
-      <div class="stat"><b>${withAmt.toLocaleString()}</b><span>含项目预算</span></div>`;
-    apply();
-  }catch(e){$('loading').innerHTML='<span class="err">数据加载失败：'+esc(e.message||e)+'</span>'}
+function mapRows(raw){return raw.map(r=>({id:r[0],source:SRC[r[1]]||r[1],title:r[2]||'',publish:r[3]||'',deadline:r[4]||'',
+  purchaser:r[5]||'',amount:r[6]||null,project_no:r[8]||'',link:r[10]||''}))}
+function showStats(meta){
+  $('stats').innerHTML=`<div class="stat"><b>${Number(meta.total).toLocaleString()}</b><span>公告总数</span></div>
+    <div class="stat"><b>${Number(meta.gov).toLocaleString()}</b><span>政府采购网</span></div>
+    <div class="stat"><b>${Number(meta.yg).toLocaleString()}</b><span>阳光采购平台</span></div>
+    <div class="stat"><b>${Number(meta.open).toLocaleString()}</b><span>尚未截止</span></div>
+    <div class="stat"><b>${Number(meta.with_amt||0).toLocaleString()}</b><span>含项目预算</span></div>`;
+  $('metaBadge').textContent='更新于 '+meta.updated+' · 共 '+Number(meta.total).toLocaleString()+' 条';
+}
+function sortVal(x,key){
+  if(key==='amount')return x.amount==null?null:x.amount;
+  return x[key]||'';
+}
+function cmp(a,b){
+  const va=sortVal(a,sortKey),vb=sortVal(b,sortKey);
+  const ea=va==null||va==='',eb=vb==null||vb==='';
+  if(ea&&!eb)return 1;if(!ea&&eb)return -1;if(ea&&eb)return 0;
+  let r=va<vb?-1:va>vb?1:0;
+  return sortDir==='desc'?-r:r;
+}
+function syncSortUI(){
+  document.querySelectorAll('th.sortable').forEach(th=>{
+    const k=th.dataset.sort,on=k===sortKey;
+    th.classList.toggle('act',on);
+    th.querySelector('.arw').textContent=on?(sortDir==='desc'?'▼':'▲'):'';
+  });
+  const sel=$('sort').value;
+  if(sel&&sel!==sortKey+'_'+sortDir)$('sort').value='';
 }
 function apply(){
   const kw=$('kw').value.trim().toLowerCase(),unit=$('unit').value.trim().toLowerCase();
@@ -168,16 +267,11 @@ function apply(){
     if(status==='none'&&x.deadline)return false;
     return true;
   });
-  const s=$('sort').value;
-  const val=s==='amount_asc'?x=>x.amount==null?Infinity:x.amount:
-            s==='amount_desc'?x=>x.amount==null?-1:x.amount:
-            s==='publish_desc'?x=>x.publish||'':
-            s==='deadline_asc'?x=>x.deadline?'9'+x.deadline:'':
-            x=>x.deadline||'';
-  view.sort((a,b)=>{const x=val(a),y=val(b);return x<y?1:x>y?-1:0});
-  page=1;render();
+  view.sort(cmp);page=1;render();
 }
-function reset(){['kw','unit','min','max','from','to'].forEach(k=>$(k).value='');['src','status'].forEach(k=>$(k).value='');$('sort').value='deadline_desc';apply()}
+function reset(){['kw','unit','min','max','from','to'].forEach(k=>$(k).value='');['src','status'].forEach(k=>$(k).value='');
+  $('sort').value='deadline_desc';sortKey='deadline';sortDir='desc';syncSortUI();setChip('all');apply()}
+function setChip(q){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.q===q))}
 function render(){
   const start=(page-1)*PAGE,rows=view.slice(start,start+PAGE),t=nowStr();
   $('tb').innerHTML=rows.map((x,i)=>{
@@ -189,17 +283,71 @@ function render(){
       <td>${esc(x.purchaser||'—')}</td><td class="amt">${fmtAmt(x.amount)}</td>
       <td>${esc(x.project_no||'—')}</td><td><a class="ghost" href="${href}" target="_blank" rel="noopener">详情</a></td></tr>`}).join('');
   const pages=Math.max(1,Math.ceil(view.length/PAGE));
-  $('pager').innerHTML=`<span>共 ${view.length.toLocaleString()} 条 · 第 ${page}/${pages} 页</span>
+  $('pager').innerHTML=`<span>共 ${view.length.toLocaleString()} 条${quickOnly?'（近期数据，全量加载中）':''} · 第 ${page}/${pages} 页</span>
     <button ${page<=1?'disabled':''} onclick="go(1)">首页</button><button ${page<=1?'disabled':''} onclick="go(${page-1})">上一页</button>
-    <button ${page>=pages?'disabled':''} onclick="go(${page+1})">下一页</button><button ${page>=pages?'disabled':''} onclick="go(${pages})">末页</button>`;
+    <button ${page>=pages?'disabled':''} onclick="go(${page+1})">下一页</button><button ${page>=pages?'disabled':''} onclick="go(${pages})">末页</button>
+    <select id="pageSize" onchange="changePageSize(this.value)" title="每页条数">
+      ${[20,50,100].map(n=>`<option value="${n}" ${n===PAGE?'selected':''}>${n} 条/页</option>`).join('')}
+    </select>`;
 }
 function go(n){const pages=Math.max(1,Math.ceil(view.length/PAGE));if(n<1||n>pages)return;page=n;render();window.scrollTo({top:0,behavior:'smooth'})}
+function changePageSize(n){PAGE=Number(n)||20;page=1;render()}
 function exportCsv(){
   const head=['公告标题','来源平台','发布日期','招标截止时间','招标单位','项目预算(元)','项目编号','公告链接'];
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const rows=[head.map(q).join(',')].concat(view.map(x=>[x.title,x.source,x.publish,x.deadline,x.purchaser,x.amount,x.project_no,x.link].map(q).join(',')));
   const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='招标信息筛选结果.csv';a.click();
+}
+
+// 事件绑定：输入即筛选（防抖）
+let debTimer;
+function debApply(){clearTimeout(debTimer);debTimer=setTimeout(apply,220)}
+['kw','unit','min','max','from','to'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='kw'||id==='unit')debApply();else apply()}));
+['src','status'].forEach(id=>$(id).addEventListener('change',apply));
+$('sort').addEventListener('change',e=>{const v=e.target.value;if(!v)return;const p=v.split('_');sortKey=p[0];sortDir=p[1]||'desc';syncSortUI();apply()});
+document.querySelectorAll('th.sortable').forEach(th=>th.addEventListener('click',()=>{
+  const k=th.dataset.sort;if(sortKey===k)sortDir=sortDir==='desc'?'asc':'desc';else{sortKey=k;sortDir=(k==='amount'||k==='deadline'||k==='publish')?'desc':'asc'}
+  syncSortUI();apply();
+}));
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  const q=c.dataset.q;setChip(q);
+  if(q==='all'){reset();return}
+  ['kw','unit','src','status','min','max','from','to'].forEach(k=>$(k).value='');
+  if(q==='open')$('status').value='open';
+  else if(q==='30')$('from').value=daysAgo(30);
+  else if(q==='90')$('from').value=daysAgo(90);
+  else if(q==='amount')$('min').value='1';
+  apply();
+}));
+
+function loadFull(){
+  const prog=$('fullProg');prog.style.display='flex';
+  fetchGz(FULL_URLS,(pct,txt)=>{$('fullBar').style.width=pct+'%';$('fullMsg').textContent=txt},
+    ()=>{$('fullMsg').textContent='正在解压解析…'}).then(raw=>{
+    all=mapRows(raw);fullReady=true;quickOnly=false;prog.style.display='none';render();
+  }).catch(e=>{
+    console.warn('全量加载失败，保留近期数据',e);
+    $('fullMsg').innerHTML='全量加载失败，<a href="javascript:loadFull()" style="color:var(--primary)">重试</a>';
+  });
+}
+async function load(){
+  try{
+    // 元信息（失败不影响主流程）
+    fetch('data/meta.json').then(r=>r.json()).then(showStats).catch(()=>{});
+    // 首屏：优先近期分片，失败则直接加载全量
+    let raw,fromQuick=true;
+    try{raw=await fetchGz(QUICK_URLS,setProg,()=>setProg(99,'正在解压并解析数据…'))}
+    catch(e){fromQuick=false;raw=await fetchGz(FULL_URLS,setProg,()=>setProg(99,'正在解压并解析数据…'))}
+    all=mapRows(raw);
+    $('loading').style.display='none';$('tbl').style.display='';
+    apply();
+    if(fromQuick){quickOnly=true;render();loadFull()}
+    else{fullReady=true;quickOnly=false;render()}
+  }catch(e){
+    $('loading').innerHTML='<span class="err">数据加载失败：'+esc(e.message||e)+'</span>'+
+      '<div style="margin-top:14px"><button onclick="location.reload()">重试</button></div>';
+  }
 }
 load();
 </script>
