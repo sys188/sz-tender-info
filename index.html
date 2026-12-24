@@ -220,8 +220,11 @@ async function fetchGz(urls,onProg,onDone){
   }
   throw lastErr||new Error('全部数据源加载失败');
 }
-function mapRows(raw){return raw.map(r=>({id:r[0],source:SRC[r[1]]||r[1],title:r[2]||'',publish:r[3]||'',deadline:r[4]||'',
-  purchaser:r[5]||'',amount:r[6]||null,project_no:r[8]||'',link:r[10]||''}))}
+function mapRows(raw){return raw.map(r=>{
+  let link=r[10]||'';
+  if(link.indexOf('szygcgpt.com/ygcg/detailTop')>=0) link='https://ygcg.szexgrp.com/';
+  return {id:r[0],source:SRC[r[1]]||r[1],title:r[2]||'',publish:r[3]||'',deadline:r[4]||'',
+  purchaser:r[5]||'',amount:r[6]||null,project_no:r[8]||'',link:link};})}
 function showStats(meta){
   $('stats').innerHTML=`<div class="stat"><b>${Number(meta.total).toLocaleString()}</b><span>公告总数</span></div>
     <div class="stat"><b>${Number(meta.gov).toLocaleString()}</b><span>政府采购网</span></div>
