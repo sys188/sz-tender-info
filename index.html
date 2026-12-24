@@ -130,7 +130,7 @@ td.title a:hover{color:var(--primary)}
       <div class="f"><label>项目预算上限（元）</label><input id="max" type="number" placeholder="不限"></div>
       <div class="f"><label>发布日期从</label><input id="from" type="date"></div>
       <div class="f"><label>发布日期至</label><input id="to" type="date"></div>
-      <div class="f"><label>排序方式</label><select id="sort"><option value="">按表头排序</option><option value="deadline_desc" selected>截止时间（近→远）</option><option value="deadline_asc">截止时间（远→近）</option><option value="publish_desc">发布日期（新→旧）</option><option value="amount_desc">项目预算（高→低）</option><option value="amount_asc">项目预算（低→高）</option></select></div>
+      <div class="f"><label>排序方式</label><select id="sort"><option value="">按表头排序</option><option value="publish_desc" selected>发布日期（新→旧）</option><option value="publish_asc">发布日期（旧→新）</option><option value="deadline_desc">截止时间（远→近）</option><option value="deadline_asc">截止时间（近→远）</option><option value="amount_desc">项目预算（高→低）</option><option value="amount_asc">项目预算（低→高）</option></select></div>
     </div>
     <div class="btns">
       <button onclick="apply()">筛选</button>
@@ -152,8 +152,8 @@ td.title a:hover{color:var(--primary)}
         <th style="width:34px">#</th>
         <th class="sortable" data-sort="title">公告标题<span class="arw"></span></th>
         <th>来源</th>
-        <th class="sortable" data-sort="publish">发布日期<span class="arw"></span></th>
-        <th class="sortable act" data-sort="deadline">截止时间<span class="arw">▼</span></th>
+        <th class="sortable act" data-sort="publish">发布日期<span class="arw">▼</span></th>
+        <th class="sortable" data-sort="deadline">截止时间<span class="arw"></span></th>
         <th class="sortable" data-sort="purchaser">招标单位<span class="arw"></span></th>
         <th class="sortable" data-sort="amount">项目预算（元）<span class="arw"></span></th>
         <th>项目编号</th>
@@ -167,7 +167,7 @@ td.title a:hover{color:var(--primary)}
 <script>
 const PAGE_DEFAULT=20;
 let PAGE=PAGE_DEFAULT, all=[], view=[], page=1, patchRows=[];
-let sortKey='deadline', sortDir='desc';
+let sortKey='publish', sortDir='desc';
 let fullReady=false, quickOnly=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -274,7 +274,7 @@ function apply(){
   view.sort(cmp);page=1;render();
 }
 function reset(){['kw','unit','min','max','from','to'].forEach(k=>$(k).value='');['src','status'].forEach(k=>$(k).value='');
-  $('sort').value='deadline_desc';sortKey='deadline';sortDir='desc';syncSortUI();setChip('all');apply()}
+  $('sort').value='publish_desc';sortKey='publish';sortDir='desc';syncSortUI();setChip('all');apply()}
 function setChip(q){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.q===q))}
 function render(){
   const start=(page-1)*PAGE,rows=view.slice(start,start+PAGE),t=nowStr();
