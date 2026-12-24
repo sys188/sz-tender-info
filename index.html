@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>深圳招标信息汇总平台</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1c2733;--muted:#6b7a8d;--line:#e3e9f0;--primary:#1769d2;--primary-soft:#eaf3ff;--red:#d93025;--green:#188038;--shadow:0 2px 12px rgba(20,40,70,.06);--th:#f7f9fc;--hover:#f6faff;--hd1:#123d75;--hd2:#1769d2;--chip:#eef2f7;--chip-on:#1769d2;--input:#fff;border:0}
@@ -169,6 +172,7 @@ const PAGE_DEFAULT=20;
 let PAGE=PAGE_DEFAULT, all=[], view=[], page=1, patchRows=[];
 let sortKey='publish', sortDir='desc';
 let fullReady=false, quickOnly=false;
+let DATA_VER='';  // 数据版本号（来自 meta.updated），用于绕过浏览器缓存
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtAmt=v=>v==null||v===''?'—':Number(v).toLocaleString('zh-CN',{maximumFractionDigits:2});
@@ -195,7 +199,8 @@ async function fetchGz(urls,onProg,onDone){
   let lastErr;
   for(const url of urls){
     try{
-      const r=await fetch(url);
+      const u=DATA_VER?(url+(url.indexOf('?')>=0?'&':'?')+'v='+encodeURIComponent(DATA_VER)):url;
+      const r=await fetch(u,{cache:'no-store'});
       if(!r.ok)throw new Error('HTTP '+r.status);
       const total=Number(r.headers.get('content-length'))||0;
       let buf;
@@ -346,8 +351,13 @@ function loadFull(){
 }
 async function load(){
   try{
-    // 元信息（失败不影响主流程）
-    fetch('data/meta.json').then(r=>r.json()).then(showStats).catch(()=>{});
+    // 先取元信息，用 updated 作为数据版本号绕过浏览器缓存（失败不影响主流程）
+    try{
+      const mr=await fetch('data/meta.json',{cache:'no-store'});
+      const meta=await mr.json();
+      DATA_VER=meta.updated||'';
+      showStats(meta);
+    }catch(e){DATA_VER=String(Date.now());}
     // 增量数据（每小时新增，通常几十 KB；不存在按空处理）
     patchRows=await loadPatch();
     // 首屏：优先近期分片，失败则直接加载全量
